@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aqua Line Racing</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#02121f;color:#e8f6ff;font-family:system-ui,"Hiragino Sans","Yu Gothic",sans-serif}
+canvas{display:block}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;text-shadow:0 2px 8px #000a}
+.ov.scr{display:none;background:linear-gradient(#02121f99,transparent 35%,#02121fb0)}.ov.scr.on{display:flex}
+h1{margin:0;font-size:clamp(30px,6.5vw,72px);letter-spacing:.12em;color:#8fe9ff;text-align:center}
+h2{margin:6px 0}h3{margin:10px 0 6px;font-size:14px;color:#8fe9ff}
+.sub{opacity:.85;letter-spacing:.35em;text-align:center}
+.blink{animation:b 1.1s infinite;font-size:24px;letter-spacing:.2em}@keyframes b{50%{opacity:.15}}
+button,select{pointer-events:auto;font:inherit;cursor:pointer}
+button{font-size:17px;font-weight:700;padding:9px 30px;border:0;border-radius:24px;background:#ffd166;color:#02121f}
+button.sec{background:#1d5d82;color:#fff}
+.mi{display:block;width:300px;margin:6px;font-size:21px;background:#04263aee;color:#fff;border:2px solid #38d6ff66}
+.mi.on{border-color:#ffd166;background:#0a4466;box-shadow:0 0 18px #ffd16677}
+.panel{pointer-events:auto;width:min(1100px,100%);overflow:auto;background:#02121fd5;border:1px solid #38d6ff44;border-radius:12px;padding:6px 14px 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0;align-items:center}
+.card{width:140px;padding:8px;border:1px solid #38d6ff55;border-radius:10px;background:#04263acc;cursor:pointer;font-size:12px;pointer-events:auto}
+.card.c{width:210px}.card.on{border-color:#ffd166;background:#0a4466ee;box-shadow:0 0 14px #ffd16688}
+.d{color:#ffd166}.bar{height:5px;background:#ffffff22;border-radius:3px;margin:2px 0 5px}.bar i{display:block;height:100%;background:#38d6ff;border-radius:3px}
+select{background:#04263a;color:#fff;border:1px solid #38d6ff88;border-radius:6px;padding:4px 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 8px;text-align:left;border-bottom:1px solid #ffffff18}
+th{cursor:pointer;color:#8fe9ff;position:sticky;top:0;background:#04263a}
+#hud{display:none}#hud>div{position:absolute}
+#lap{top:16px;left:20px;font-size:26px;font-weight:700}
+#tm{top:16px;right:20px;font-size:24px;font-variant-numeric:tabular-nums}
+#msg{top:26%;left:0;right:0;text-align:center;font-size:clamp(36px,8vw,84px);font-weight:800}
+#tag{top:62%;left:0;right:0;text-align:center;font-size:20px}
+#mmw{left:16px;bottom:16px;width:190px;font-size:12px}
+#mm{background:#02121fa0;border:1px solid #38d6ff66;border-radius:10px}
+#cinfo{background:#02121fa0;border:1px solid #38d6ff66;border-radius:10px;padding:6px 8px;margin-bottom:6px;line-height:1.5}
+#cinfo i{display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:3px}
+#bt{bottom:12px;left:50%;transform:translateX(-50%);width:220px}
+#bt .bar{height:7px;margin:3px 0}
+#rk{right:16px;bottom:16px;width:230px;background:#02121fa0;border:1px solid #38d6ff66;border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.7}
+#rk .me{color:#ffd166;font-weight:800}#rk small{opacity:.7;float:right}
+#res{display:none;justify-content:center;background:#02121fcc;text-align:center;font-size:20px;line-height:1.8}
+#res h2{font-size:60px;color:#ffd166;margin:0}#res .row{justify-content:center}
+.roster{display:flex;gap:16px;margin:6px 0 12px;padding-top:12px}
+.pt{position:relative;width:104px;height:104px;border:2px solid #38d6ff55;border-radius:12px;background:radial-gradient(#0e5078,#04263a);overflow:hidden;cursor:pointer;pointer-events:auto;transition:.15s}
+.pt img{width:100%;height:100%;object-fit:cover}.pt span{position:absolute;left:0;right:0;bottom:0;background:#000b;font-size:12px;text-align:center;padding:2px}
+.pt:hover{border-color:#fff}.pt.on{border-color:#ffd166;transform:translateY(-10px) scale(1.12);box-shadow:0 0 22px #ffd166aa}
+.pt.on::after{content:'P1';position:absolute;top:4px;left:4px;background:#ff3b5c;font-weight:800;font-size:12px;padding:1px 6px;border-radius:4px}
+#sr{width:340px}
+.nm{font-size:50px;font-weight:900;font-style:italic;padding:4px 24px 4px 16px;background:linear-gradient(90deg,var(--ac),transparent);border-left:8px solid #fff;transform:skewX(-8deg);line-height:1.15}
+.nm small{display:block;font-size:15px;letter-spacing:.3em}
+.tx{margin:10px 0;font-size:15px;line-height:1.6;background:#02121fb0;padding:8px 12px;border-radius:8px}
+.st{display:flex;align-items:center;gap:8px;font-size:12px}.st span{width:76px}.st .bar{flex:1;height:8px}.st .bar i{background:var(--ac)}
+.panel .card.c{width:100%;margin-bottom:6px}
+.doc{font-size:14px;line-height:1.8;width:min(860px,100%)}
+.doc h3{font-size:16px;margin:18px 0 4px;border-left:4px solid #ffd166;padding-left:8px;color:#fff}
+.doc ul,.doc ol{margin:4px 0;padding-left:24px}.doc li{margin:3px 0}
+.doc td:first-child{white-space:nowrap;font-weight:700;color:#8fe9ff;width:150px}
+.doc .g{color:#5cffd0;font-weight:700}.doc .o{color:#ff7a45;font-weight:700}.doc .y{color:#ffd166;font-weight:700}
+.sl{display:flex;align-items:center;gap:14px;margin:10px 0}.sl span{width:130px}.sl input{flex:1;pointer-events:auto;accent-color:#ffd166}.sl b{width:44px;text-align:right}
+.krow{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #ffffff18}
+.kbtn{min-width:240px;background:#04263a;color:#fff;border:1px solid #38d6ff88;border-radius:8px;padding:7px 12px;font-size:16px;font-weight:700}.kbtn.cap{border-color:#ffd166;color:#ffd166}
+button.sm{font-size:14px;padding:5px 16px}
+</style>
+</head>
+<body>
+<div class="ov scr on" id="title" style="justify-content:center;gap:18px">
+  <h1>AQUA LINE RACING</h1><div class="sub">アクアラインレーシング</div>
+  <div class="blink" style="margin-top:40px">PRESS SPACE or ENTER</div>
+  <div class="sub" style="font-size:11px;letter-spacing:.08em;margin-top:36px;line-height:1.8">© 企画: hb24a065-ui ／ 本作は生成AIを利用して制作されています<br>プレイ前にメニューの「利用規約」をご確認ください</div>
+</div>
+<div class="ov scr" id="menu" style="justify-content:center">
+  <h1 style="font-size:clamp(26px,4vw,44px);margin-bottom:20px">MENU</h1>
+  <div id="ml"></div><div class="sub" style="margin-top:12px;font-size:12px">↑↓ + Enter ／ クリック ／ Esc: タイトルへ</div>
+</div>
+<div class="ov scr" id="setup" style="padding:16px;justify-content:space-between">
+  <div style="width:100%;display:flex;justify-content:space-between;align-items:center"><h2 id="sh" style="letter-spacing:.2em"></h2><div class="sub" style="font-size:12px;letter-spacing:.1em">← → / 1〜5 キャラ ・ ↑↓ コース ・ Enter スタート ・ Esc 戻る</div></div>
+  <div style="width:100%;flex:1;min-height:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:8px">
+    <div class="panel" id="sl" style="width:330px;max-height:100%"></div><div id="sr"></div></div>
+  <div style="width:100%;display:flex;flex-direction:column;align-items:center"><div class="roster" id="rs"></div>
+    <div class="row"><button class="sec" id="sb">戻る (Esc)</button><button id="sg">スタート (Enter)</button></div></div>
+</div>
+<div class="ov scr" id="rec" style="justify-content:flex-start;padding:18px;gap:8px">
+  <h2>記録 RECORDS</h2><div class="row" id="rf" style="pointer-events:auto"></div>
+  <div class="panel" id="rt" style="max-height:62vh"></div>
+  <div class="row"><button class="sec" id="rb">戻る (Esc)</button><button class="sec" id="rc">記録を消去</button></div>
+</div>
+<div class="ov scr" id="set" style="justify-content:flex-start;padding:18px;gap:8px">
+  <h2>設定 SETTINGS</h2>
+  <div class="panel doc" id="setp" style="max-height:72vh;width:min(760px,100%)">
+  <h3>音量</h3>
+  <div class="sl"><span>マスター</span><input type="range" id="vm" min="0" max="100"><b id="vmv"></b></div>
+  <div class="sl"><span>効果音（SE）</span><input type="range" id="vs" min="0" max="100"><b id="vsv"></b><button class="sec sm" id="vt">試聴</button></div>
+  <h3>キー割り当て（ボタンを押してから、割り当てたいキーを押す）</h3>
+  <div id="kb"></div><p class="small" id="kmsg" style="color:#ffd166;min-height:1.6em"></p>
+  </div>
+  <div class="row"><button class="sec" id="kr">キーを初期設定に戻す</button><button class="sec" id="sb2">戻る (Esc)</button></div>
+</div>
+<div class="ov scr" id="how" style="justify-content:flex-start;padding:18px;gap:8px">
+  <h2>遊び方 HOW TO PLAY</h2>
+  <div class="panel doc" id="hp" style="max-height:72vh">
+  <h3>ゲームの目的</h3>
+  <p>海のなかの筒状コースを<b>3周</b>してゴールを目指します。レースでは順位を、タイムアタックでは自己ベストを競います。アクセルは<b>自動</b>です。</p>
+  <h3>操作方法（PC）</h3>
+  <table><tr><td>W / S</td><td>上へ / 下へ移動</td></tr><tr><td>A / D</td><td>左へ / 右へ移動</td></tr>
+  <tr><td>Space</td><td>ブレーキ</td></tr><tr><td>A/D + Space</td><td>ドリフト（曲がる方向のキーと同時に押す）</td></tr>
+  <tr><td>Esc / P</td><td>一時停止</td></tr><tr><td>メニュー操作</td><td>↑↓ / Enter / Esc、またはマウスクリック</td></tr></table><p class="small" style="margin-top:6px">※キー割り当ては「設定」から変更できます（上の表は初期設定）。効果音の音量も設定で調整できます。</p>
+  <h3>画面の見かた</h3>
+  <ul><li><b>右下</b>：現在の順位（先頭との距離つき）</li><li><b>中央下</b>：スピードメーター。下の<span class="y">黄色いゲージ</span>はブースト残り、<span style="color:#ff7ad9;font-weight:700">ピンクのゲージ</span>はドリフトのチャージ量</li>
+  <li><b>左下</b>：ミニマップ。コース上に海流が緑/オレンジで表示されます</li><li><b>ミニマップの上</b>：次の海流までの距離と、流れが変わるまでの秒数</li></ul>
+  <h3>スピードを上げる条件</h3>
+  <ol><li><span class="g">順流の海流</span>：緑の光の粒が流れる筒（レーン）の中に入ると、最大で約25%速くなり、加速も強くなります。レーンの中心に近いほど効果が大きくなります。</li>
+  <li><span class="y">バブルリング（アクアリング）</span>：くぐると瞬間的に加速し、一定時間<b>最高速が約35%アップ</b>します。水色のリングは約1.6秒、小さな<span class="y">金色のリング</span>は約2.6秒と、より強力です。</li>
+  <li><b>ドリフトブースト</b>：A/D + Space を押し続けてピンクのゲージを溜め、離すとブーストが発生します。溜めるほど長く続きます（約1秒以上の溜めが必要）。</li>
+  <li><b>キャラの性能</b>：最高速・加速・ハンドリングはキャラごとに違います。</li></ol>
+  <h3>スピードが落ちる条件</h3>
+  <ul><li><span class="o">逆流の海流</span>：オレンジの海流に入ると約25%遅くなります。</li><li>壁（コースの端）にこすると減速します。</li>
+  <li>Space のブレーキでは最高速の約4割まで落ちます。ドリフト中も少しだけ遅くなります。</li><li>ほかのキャラに接触すると減速します。</li></ul>
+  <h3>海流のしくみ</h3>
+  <ul><li>コース上には複数の海流ゾーンがあります。レーンの位置は上下左右にゆらゆら動き続けます。</li>
+  <li>流れは<span class="g">順流（緑）</span>と<span class="o">逆流（オレンジ）</span>が時間とともに入れ替わります。光の粒が進む向きでも見分けられます。</li>
+  <li>ミニマップ上の海流情報には、次の海流までの距離と<b>「あと○秒で変化」</b>が出ます。順流に切り替わるタイミングを狙って飛び込みましょう。</li></ul>
+  <h3>バブルリングのしくみ</h3>
+  <ul><li>リングはコース上に並び、位置が常に動き続けます。中心を狙わなくても、輪の中を通れば成功です。</li>
+  <li>金色のリングは小さくて難しい分、ブーストが強力です。連続で通すとコンボ表示が出ます。</li></ul>
+  <h3>カーブとコース取り</h3>
+  <p>コースは自動で曲がりますが、カーブでは体が<b>外側へ流されます</b>。内側へ操作して耐えるか、ドリフトを使うと流されにくくなります（約35%）。</p>
+  <h3>モード</h3>
+  <ul><li><b>レース</b>：コースとキャラを選び、CPUを最大3体まで設定（キャラ・レベル1〜5）。自分を含めて最大4体で3周の順位を競います。</li>
+  <li><b>タイムアタック</b>：CPUなしで自己ベスト更新を目指します。</li><li><b>記録</b>：結果は自動で保存され、モード・コース・キャラなどで並べ替え・絞り込みができます（ブラウザ内に保存）。</li></ul>
+  <h3>キャラクターの特徴</h3>
+  <ul><li><b>シャチ</b>：パワー型　<b>イルカ</b>：バランス型　<b>アザラシ</b>：加速とハンドリングに優れるテクニカル型</li><li><b>カジキマグロ</b>：最高速型（曲がりにくい）　<b>マグロ</b>：安定型</li></ul>
+  </div>
+  <button class="sec" id="hb">戻る (Esc)</button>
+</div>
+<div class="ov scr" id="terms" style="justify-content:flex-start;padding:18px;gap:8px">
+  <h2>利用規約 TERMS OF USE</h2>
+  <div class="panel doc" id="tp" style="max-height:72vh">
+  <p>「Aqua Line Racing」（以下「本ゲーム」）をプレイ・利用される方は、以下の規約に同意したものとみなします。本規約は簡易的なものです。</p>
+  <h3>第1条（企画者・権利の帰属）</h3>
+  <ul><li>本ゲームの企画者は <b>hb24a065-ui</b>（以下「企画者」）です。</li>
+  <li>本ゲームのアイデア、企画、世界観、ゲームシステム、コース構成、キャラクター設定、名称、デザインなどの権利は<b>企画者に帰属</b>します。</li></ul>
+  <h3>第2条（生成AIの利用について）</h3>
+  <ul><li>本ゲームは、企画者の指示・企画に基づき、<b>生成AI（Anthropic社の Claude）を利用して作成</b>されています。</li>
+  <li>企画・仕様の決定、内容の確認と調整は企画者が行っています。AIの特性上、不具合や意図しない挙動が含まれる場合があります。</li></ul>
+  <h3>第3条（自由に行えること）</h3>
+  <ul><li>個人が無料でプレイすること。</li><li><b>ゲームの配信・プレイ動画の投稿</b>（実況を含む）。事前の許可は不要です。</li>
+  <li>配信・動画では、ゲーム名と企画者名（hb24a065-ui）を記載していただけると嬉しいです（推奨）。</li></ul>
+  <h3>第4条（禁止事項）</h3>
+  <p>次の行為を禁止します。</p>
+  <ol><li>本ゲームのコード・データ等の<b>取得</b>（複製・保存・抽出）、解析、<b>改ざん・改変</b>、リバースエンジニアリング</li>
+  <li>本ゲームまたはその一部（コード、モデル、デザイン、キャラクター、コース、企画、システム等）の<b>二次利用・転載・再配布・販売</b>、および他の作品への流用</li>
+  <li>本ゲームの企画・アイデア・コードを、自分が作成・考案したものであるかのように装うこと</li>
+  <li><b>政治的な利用</b>（政党・候補者・選挙活動・政治的主張の宣伝や広報への利用など）</li>
+  <li><b>テロ行為</b>、暴力、犯罪、差別、誹謗中傷、その他違法行為への利用、またはそれらを助長する目的での利用</li>
+  <li>その他、公序良俗に反する行為や、企画者が不適切と判断する行為</li></ol>
+  <h3>第5条（第三者のソフトウェア）</h3>
+  <p>本ゲームは、3Dグラフィックスライブラリ「three.js」（MITライセンス）を利用しています。これらは各ライセンスに従い、本規約の対象外です。</p>
+  <h3>第6条（データの扱い）</h3>
+  <p>レースの記録は、お使いのブラウザ内にのみ保存され、企画者のサーバー等へ送信されることはありません。ブラウザのデータを消去すると記録も消えます。</p>
+  <h3>第7条（免責）</h3>
+  <ul><li>本ゲームは現状のまま提供され、動作や継続的な提供を保証しません。本ゲームの利用により生じた損害について、企画者は責任を負いません。</li>
+  <li>長時間のプレイは避け、適度に休憩を取ってください。</li></ul>
+  <h3>第8条（規約の変更・違反時の対応）</h3>
+  <p>企画者は、本規約や本ゲームの内容を予告なく変更・公開停止できるものとします。規約に違反した場合、企画者は必要な措置を取ることがあります。</p>
+  <p style="margin-top:18px;opacity:.8">企画者：hb24a065-ui　／　制定：2026年12月8日</p>
+  </div>
+  <button class="sec" id="tb">戻る (Esc)</button>
+</div>
+<div class="ov" id="hud">
+  <div id="lap"></div><div id="tm"></div><div id="msg"></div><div id="tag"></div>
+  <div id="mmw"><div id="cinfo"></div><canvas id="mm" width="190" height="190"></canvas></div>
+  <div id="bt"><canvas id="dial" width="220" height="110"></canvas>
+    <div class="bar"><i id="bb" style="background:#ffd166;width:0"></i></div><div class="bar"><i id="db" style="background:#ff7ad9;width:0"></i></div></div>
+  <div id="rk"></div>
+</div>
+<div class="ov" id="res"></div>
+<div class="ov" id="pause" style="display:none;justify-content:center;background:#02121fcc;gap:8px"><h2 style="font-size:56px;letter-spacing:.2em;margin:0 0 10px">PAUSE</h2>
+  <div class="row" style="flex-direction:column"><button id="p1" class="mi" style="font-size:18px">再開 (Esc / P)</button><button id="p2" class="mi sec" style="font-size:18px">リスタート (R)</button><button id="p3" class="mi sec" style="font-size:18px">コース・キャラ設定へ</button><button id="p4" class="mi sec" style="font-size:18px">メニューへ (Q)</button></div>
+  <div class="sub" id="ph" style="font-size:12px;letter-spacing:.1em">W/S 上下 ・ A/D 左右 ・ Space ブレーキ ・ A/D+Space ドリフト</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const V=THREE.Vector3,TR=18,NS=1600,LAPS=3,CL=160,CR=4.4,$=id=>document.getElementById(id);
+const CH=[
+{id:'orca',n:'シャチ',en:'ORCA',cl:'#4aa3ff',tx:'海のハンター。圧倒的なパワーで他を寄せつけない。',body:0x1a1f27,belly:0xf2f5f7,len:3.4,sp:64,ac:1.0,hd:.85,cet:1,dor:.35,gr:1.1,d:'パワー型'},
+{id:'dolphin',n:'イルカ',en:'DOLPHIN',cl:'#6fe3ff',tx:'海の人気者。どんな海流もスイスイ乗りこなす万能型。',body:0x7a9bb5,belly:0xe6f0f6,len:2.8,sp:58,ac:1.15,hd:1.15,cet:1,dor:.22,d:'バランス型'},
+{id:'seal',n:'アザラシ',en:'SEAL',cl:'#ffb86b',tx:'小回り自在のテクニシャン。ドリフトならおまかせ！',body:0x9a9488,belly:0xdcd5c5,len:2.2,sp:52,ac:1.4,hd:1.5,cet:1,gr:1.35,d:'テクニカル型'},
+{id:'marlin',n:'カジキマグロ',en:'MARLIN',cl:'#7d8cff',tx:'海のF1マシン。直線では誰にも負けない最高速。',body:0x2459b8,belly:0xd2e0f4,len:3.8,sp:70,ac:.8,hd:.7,dor:.45,bill:.45,d:'最高速型'},
+{id:'tuna',n:'マグロ',en:'TUNA',cl:'#ff6b81',tx:'泳ぎ続けるスタミナ王。安定した加速でレースを制す。',body:0x28477a,belly:0xdfe4ec,len:2.6,sp:61,ac:1.1,hd:.95,dor:.2,d:'スタミナ型'}];
+const COURSES=[
+{n:'コーラルサーキット',d:'★☆☆ なだらかな周回コース',n_:10,f:a=>{const r=1+.22*Math.sin(a*3+.6)+.12*Math.cos(a*2);return new V(Math.cos(a)*400*r,45*Math.sin(a*2+1)+25*Math.sin(a*3),Math.sin(a)*300*r)}},
+{n:'ディープトレンチ',d:'★★☆ 起伏とカーブが多い深海',n_:14,f:a=>{const r=1+.28*Math.sin(a*4)+.1*Math.cos(a*2);return new V(Math.cos(a)*350*r,80*Math.sin(a*3+.5)+20*Math.sin(a*5),Math.sin(a)*260*r)}},
+{n:'ツイストリーフ',d:'★★★ 8の字にねじれた難コース',n_:14,f:a=>new V(Math.sin(a)*480,70*Math.sin(a*3),Math.sin(2*a)*170)}];
+const LVN=['','かんたん','やさしい','ふつう','つよい','げきつよ'];
+
+/* ---------- コース生成 ---------- */
+let LEN=1,TP,TT,TRt,TU,TK,cg=null,zones=[],rings=[],curCi=-1,time=0;
+const mkF=()=>({p:new V,t:new V,r:new V,u:new V,k:0});
+function fr(s,o){const q=(((s%LEN)+LEN)%LEN)/LEN*NS,i=Math.floor(q),f=q-i,j=(i+1)%NS;
+ o.p.lerpVectors(TP[i],TP[j],f);o.t.lerpVectors(TT[i],TT[j],f).normalize();o.r.lerpVectors(TRt[i],TRt[j],f).normalize();o.u.lerpVectors(TU[i],TU[j],f).normalize();o.k=TK[i]+(TK[j]-TK[i])*f;return o}
+const wp=(F,x,y,o)=>o.copy(F.p).addScaledVector(F.r,x).addScaledVector(F.u,y);
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x03203a);sc.fog=new THREE.FogExp2(0x03203a,.0065);
+const cam=new THREE.PerspectiveCamera(66,1,.5,1500);
+sc.add(new THREE.HemisphereLight(0x9fdfff,0x0a2a44,1.1));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(.3,1,.2);sc.add(dl);
+function resize(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+const F0=mkF(),F1=mkF(),F2=mkF(),tmp=new V,cp=new V,ct=new V,o2={x:0,y:0};
+const stAt=(z,t)=>Math.sin(t*.25+z.ph*2)>-.35?1:-1;
+
+function buildCourse(ci){
+ if(cg){sc.remove(cg);cg.traverse(o=>o.geometry&&o.geometry.dispose())}
+ curCi=ci;const C=COURSES[ci],pts=[];for(let i=0;i<C.n_;i++)pts.push(C.f(i/C.n_*6.2832));
+ const curve=new THREE.CatmullRomCurve3(pts,true);LEN=curve.getLength();TP=[];TT=[];TRt=[];TU=[];TK=[];
+ for(let i=0;i<NS;i++){const u=i/NS,t=curve.getTangentAt(u),r=new V(-t.z,0,t.x).normalize();TP.push(curve.getPointAt(u));TT.push(t);TRt.push(r);TU.push(new V().crossVectors(r,t))}
+ for(let i=0;i<NS;i++)TK.push(new V().subVectors(TT[(i+2)%NS],TT[(i+NS-2)%NS]).dot(TRt[i])/(4*LEN/NS));
+ cg=new THREE.Group();sc.add(cg);
+ const a=[],F=mkF(),P=th=>wp(F,Math.cos(th)*TR,Math.sin(th)*TR,new V);
+ for(let k=0;k<14;k++){let pv=null;for(let i=0;i<=NS;i+=2){fr(i/NS*LEN,F);const p=P(k/14*6.2832);if(pv)a.push(pv.x,pv.y,pv.z,p.x,p.y,p.z);pv=p}}
+ for(let s=0;s<LEN;s+=26){fr(s,F);let pv=null;for(let j=0;j<=28;j++){const p=P(j/28*6.2832);if(pv)a.push(pv.x,pv.y,pv.z,p.x,p.y,p.z);pv=p}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));
+ cg.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x2fb4e6,transparent:true,opacity:.5})));
+ const m=new THREE.InstancedMesh(new THREE.ConeGeometry(1,2,7),new THREE.MeshStandardMaterial({roughness:.8}),500),d=new THREE.Object3D(),c=new THREE.Color(),pal=[0xff6b81,0xffa94d,0xb197fc,0x63e6be,0xffd43b];
+ for(let i=0;i<500;i++){fr(Math.random()*LEN,F);const th=Math.random()*6.2832,rr=TR+8+Math.random()*60;wp(F,Math.cos(th)*rr,Math.sin(th)*rr,d.position);d.scale.set(2+Math.random()*5,4+Math.random()*14,2+Math.random()*5);d.rotation.set(Math.random()-.5,Math.random()*6,Math.random()-.5);d.updateMatrix();m.setMatrixAt(i,d.matrix);m.setColorAt(i,c.setHex(pal[i%5]))}
+ cg.add(m);
+ const sp=[];for(let i=0;i<2500;i++){fr(Math.random()*LEN,F);const th=Math.random()*6.2832,rr=Math.random()*TR*1.3;wp(F,Math.cos(th)*rr,Math.sin(th)*rr,tmp);sp.push(tmp.x,tmp.y,tmp.z)}
+ const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+ cg.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xbfeaff,size:.5,transparent:true,opacity:.6})));
+ fr(0,F);const gate=new THREE.Mesh(new THREE.TorusGeometry(TR-.5,.5,8,48),new THREE.MeshBasicMaterial({color:0xffffff}));gate.position.copy(F.p);gate.lookAt(F.p.clone().add(F.t));cg.add(gate);
+ zones=[];const NC=Math.round(LEN/330);
+ for(let i=0;i<NC;i++){const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(14*8*3),3));
+  const pm=new THREE.PointsMaterial({size:1.4,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}),pt=new THREE.Points(gg,pm);pt.frustumCulled=false;cg.add(pt);
+  zones.push({s0:(i+.3)*LEN/NC,ph:i*1.9,pt,pm,st:1})}
+ rings=[];const NR=Math.round(LEN/140);
+ for(let i=0;i<NR;i++){const gold=i%4==3,r=gold?2.3:3.4,col=gold?0xffd166:0x9ff6ff,gr=new THREE.Group();
+  gr.add(new THREE.Mesh(new THREE.TorusGeometry(r,.32,8,28),new THREE.MeshBasicMaterial({color:col})));
+  gr.add(new THREE.Mesh(new THREE.CircleGeometry(r,24),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.12,side:2,depthWrite:false})));
+  cg.add(gr);rings.push({s:(i+.5)*LEN/NR+(i%3)*5,ph:i*1.3,gold,r,g:gr,cx:0,cy:0,flash:0})}
+ mapPrep()}
+const lane=(z,s,o)=>{const d=s-z.s0;o.x=8*Math.sin(time*.45+z.ph+d*.03);o.y=6*Math.cos(time*.38+z.ph*1.7+d*.025)};
+function world(dt){
+ zones.forEach(z=>{z.st=stAt(z,time);z.pm.color.setHex(z.st>0?0x5cffd0:0xff7a45);
+  const a=z.pt.geometry.attributes.position.array;let n=0;
+  for(let j=0;j<14;j++){const sj=z.s0+(((j*CL/14+time*45*z.st)%CL)+CL)%CL;fr(sj,F0);lane(z,sj,o2);
+   for(let k=0;k<8;k++){const th=k/8*6.2832;wp(F0,o2.x+Math.cos(th)*CR,o2.y+Math.sin(th)*CR,tmp);a[n++]=tmp.x;a[n++]=tmp.y;a[n++]=tmp.z}}
+  z.pt.geometry.attributes.position.needsUpdate=true});
+ rings.forEach(g=>{g.cx=(g.gold?10:9)*Math.sin(time*.6+g.ph);g.cy=7*Math.cos(time*.5+g.ph*1.3);fr(g.s,F0);wp(F0,g.cx,g.cy,g.g.position);g.g.lookAt(tmp.copy(g.g.position).add(F0.t));
+  g.flash=Math.max(0,g.flash-dt);g.g.scale.setScalar(1+g.flash*2.5)})}
+
+/* ---------- モデル ---------- */
+function mk(c){const g=new THREE.Group(),b=new THREE.Group(),L=c.len,G=c.gr||1,W=L*.17*G;g.add(b);
+ const M=(h,e=.12)=>new THREE.MeshStandardMaterial({color:h,roughness:.35,metalness:.12,emissive:h,emissiveIntensity:e}),B=h=>new THREE.MeshBasicMaterial({color:h}),
+ mb=M(c.body),mw=M(c.belly,.2),S=new THREE.SphereGeometry(1,24,16);
+ const add=(geo,mat,x,y,z,r,par=b)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(r)m.rotation.set(...r);par.add(m);return m};
+ add(S,mb,0,0,0).scale.set(W,W,L*.5);
+ add(S,mw,0,-L*.04,L*.04).scale.set(W*.9,L*.13*G,L*.45);
+ add(S,mb,0,L*.015,L*.27).scale.set(W*.95,W*.95,L*.22);
+ add(new THREE.TorusGeometry(1,.1,6,28),B(c.cl),0,0,-L*.12).scale.set(W*.97,W*.97,L*.5);
+ [-1,1].forEach(s=>{const x=s*L*.13*G;
+  add(S,M(0xffffff,.5),x,L*.055,L*.33).scale.setScalar(L*.052);
+  add(S,B(0x0a0a14),x*1.08,L*.06,L*.357).scale.setScalar(L*.036);
+  add(S,B(0xffffff),x*1.12,L*.082,L*.378).scale.setScalar(L*.012);
+  add(new THREE.ConeGeometry(L*.06,L*.26,6),mb,s*W,-L*.07,L*.12,[0,0,-s*1.9]).scale.z=.3;
+  if(c.id=='orca')add(S,mw,s*L*.15*G,L*.095,L*.27).scale.set(L*.02,L*.035,L*.09);
+  if(c.id=='seal'){add(S,mb,s*W*.8,-L*.02,-L*.4).scale.set(L*.09,L*.02,L*.12);
+   for(let i=-1;i<=1;i++)add(new THREE.CylinderGeometry(.012,.012,L*.2,4),B(0xffffff),s*L*.1,-L*.01+i*L*.025,L*.5,[0,0,1.5708+i*.25*s])}
+  if(c.id=='tuna')for(let i=0;i<5;i++)add(new THREE.ConeGeometry(L*.025,L*.09,5),B(0xffd43b),0,s*W*(.95-i*.04),-L*.12-i*L*.055,[-.5,0,s>0?0:Math.PI])});
+ if(c.id=='seal')add(S,B(0x15151a),0,L*.02,L*.5).scale.set(L*.04,L*.035,L*.035);
+ if(c.id=='dolphin')add(S,mb,0,-L*.015,L*.56).scale.set(L*.06,L*.05,L*.13);
+ if(c.dor)add(new THREE.ConeGeometry(L*.07,L*c.dor,6),mb,0,W+L*c.dor*.35,-L*.05,[-.5,0,0]);
+ if(c.bill)add(new THREE.ConeGeometry(L*.025,L*c.bill,6),mb,0,0,L*.5+L*c.bill*.45,[1.5708,0,0]);
+ const tail=new THREE.Group();tail.position.z=-L*.42;b.add(tail);
+ add(new THREE.ConeGeometry(L*.1*G,L*.3,8),mb,0,0,-L*.15,[-1.5708,0,0],tail);
+ add(new THREE.BoxGeometry(c.cet?L*.5:.06,c.cet?.06:L*.34,L*.1),mb,0,0,-L*.32,null,tail);
+ g.userData={tail,b,c};return g}
+const PORT=[];
+(function(){const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(192,192);
+ const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(35,1,.1,60);
+ s.add(new THREE.HemisphereLight(0xcfeaff,0x1a3a55,1.5));const d=new THREE.DirectionalLight(0xffffff,1.2);d.position.set(2,3,4);s.add(d);
+ CH.forEach(ch=>{const m=mk(ch),L=ch.len*(1+(ch.bill||0)*.7);m.rotation.y=.9;m.position.z=ch.bill?-ch.len*.1:0;s.add(m);c.position.set(0,L*.3,L*1.85);c.lookAt(0,0,0);r.render(s,c);PORT.push(r.domElement.toDataURL());s.remove(m)});
+ r.dispose()})();
+/* ---------- 泡 ---------- */
+const BN=160,bg=new THREE.BufferGeometry(),bp=new Float32Array(BN*3).fill(1e5);bg.setAttribute('position',new THREE.BufferAttribute(bp,3));
+const bubbles=new THREE.Points(bg,new THREE.PointsMaterial({color:0xcff6ff,size:.7,transparent:true,opacity:.7,depthWrite:false}));bubbles.frustumCulled=false;sc.add(bubbles);let bi=0;
+const emit=(p,n)=>{for(let k=0;k<n;k++){const i=(bi++%BN)*3;bp[i]=p.x+Math.random()-.5;bp[i+1]=p.y+Math.random()-.5;bp[i+2]=p.z+Math.random()-.5}};
+
+/* ---------- 設定 / サウンド ---------- */
+const DEF_KEYS={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',brake:'Space',pause:'KeyP'};
+const S={master:.8,se:.8,keys:{...DEF_KEYS}};
+try{const t=JSON.parse(localStorage.getItem('alr_set'));if(t){S.master=t.master??S.master;S.se=t.se??S.se;Object.assign(S.keys,t.keys)}}catch(e){}
+const saveS=()=>{try{localStorage.setItem('alr_set',JSON.stringify({master:S.master,se:S.se,keys:S.keys}))}catch(e){}};
+const AU={c:null};
+function au(){try{if(!AU.c)AU.c=new(window.AudioContext||window.webkitAudioContext)();if(AU.c.state=='suspended')AU.c.resume()}catch(e){}}
+addEventListener('pointerdown',au,true);addEventListener('keydown',au,true);
+const vol=v=>v*S.master*S.se;
+function tone(f,d,ty='sine',v=.3,f2=0,dl=0){const c=AU.c;if(!c||c.state!='running'||vol(v)<.001)return;const t=c.currentTime+dl,o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol(v),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.03)}
+function noise(d,v=.3,f0=800,f1=0,dl=0){const c=AU.c;if(!c||c.state!='running'||vol(v)<.001)return;const t=c.currentTime+dl,n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
+ const sr=c.createBufferSource();sr.buffer=b;const fl=c.createBiquadFilter();fl.type='bandpass';fl.frequency.setValueAtTime(f0,t);if(f1)fl.frequency.exponentialRampToValueAtTime(f1,t+d);const g=c.createGain();g.gain.setValueAtTime(vol(v),t);g.gain.exponentialRampToValueAtTime(.0001,t+d);sr.connect(fl);fl.connect(g);g.connect(c.destination);sr.start(t)}
+const SE={mv:()=>tone(660,.05,'triangle',.18),ok:()=>{tone(523,.07,'square',.12);tone(784,.1,'square',.12,0,.07)},back:()=>tone(520,.1,'triangle',.2,330),
+ cd:()=>tone(660,.16,'square',.18),go:()=>{tone(1047,.4,'square',.2);tone(1568,.4,'triangle',.15)},
+ ring:()=>{tone(880,.1,'sine',.3,1320);tone(1320,.16,'sine',.25,1760,.06)},gold:()=>[784,988,1319,1568].forEach((f,i)=>tone(f,.14,'triangle',.3,0,i*.055)),
+ ds:()=>noise(.18,.25,1200,400),db:()=>{noise(.5,.4,400,3000);tone(220,.5,'sawtooth',.18,880)},
+ cur:()=>{tone(330,.35,'sine',.25,660);noise(.3,.12,600,2000)},adv:()=>tone(180,.35,'sawtooth',.2,90),
+ wall:()=>{noise(.2,.35,300,100);tone(110,.18,'sine',.35,60)},hit:()=>{tone(150,.15,'square',.2,70);noise(.1,.2,500)},
+ fin:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.3,0,i*.14))};
+let lastN=9,capA=null;
+const KA=[['up','上へ移動'],['down','下へ移動'],['left','左へ移動'],['right','右へ移動'],['brake','ブレーキ／ドリフト'],['pause','一時停止（Escも使用可）']];
+const kl=c=>({Space:'Space',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',ShiftLeft:'Shift',ShiftRight:'Shift',ControlLeft:'Ctrl',ControlRight:'Ctrl',Tab:'Tab'}[c]||c.replace(/^Key|^Digit/,''));
+function renderKeys(){$('kb').innerHTML=KA.map(([a,n])=>`<div class="krow"><span>${n}</span><button class="kbtn ${capA==a?'cap':''}" data-a="${a}">${capA==a?'キーを押してください… (Escで中止)':kl(S.keys[a])}</button></div>`).join('');
+ $('kb').querySelectorAll('button').forEach(b=>b.onclick=()=>{capA=b.dataset.a;SE.ok();$('kmsg').textContent='';renderKeys()})}
+function capKey(e){const k=e.code;e.preventDefault();if(k=='Escape'){capA=null;renderKeys();return}
+ if(k=='Enter'){$('kmsg').textContent='Enterは割り当てできません';return}
+ const dup=Object.keys(S.keys).find(a=>a!=capA&&S.keys[a]==k);$('kmsg').textContent='';
+ if(dup){S.keys[dup]=S.keys[capA];$('kmsg').textContent=`「${KA.find(x=>x[0]==dup)[1]}」と入れ替えました`}
+ S.keys[capA]=k;capA=null;saveS();SE.ok();renderKeys()}
+function toSet(){show('set');capA=null;$('vm').value=Math.round(S.master*100);$('vs').value=Math.round(S.se*100);$('vmv').textContent=$('vm').value;$('vsv').textContent=$('vs').value;$('kmsg').textContent='';renderKeys()}
+$('vm').oninput=()=>{S.master=$('vm').value/100;$('vmv').textContent=$('vm').value;saveS()};
+$('vs').oninput=()=>{S.se=$('vs').value/100;$('vsv').textContent=$('vs').value;saveS()};$('vs').onchange=()=>SE.ring();
+$('vt').onclick=()=>{au();SE.ring()};$('kr').onclick=()=>{S.keys={...DEF_KEYS};capA=null;saveS();SE.ok();renderKeys()};$('sb2').onclick=()=>toMenu();
+
+/* ---------- 記録 ---------- */
+const RK='alr_rec2',load=()=>{try{return JSON.parse(localStorage.getItem(RK))||[]}catch(e){return[]}};
+const save=r=>{const a=load();a.push(r);try{localStorage.setItem(RK,JSON.stringify(a.slice(-300)))}catch(e){}};
+const fmt=t=>`${Math.floor(t/60)}:${(t%60).toFixed(2).padStart(5,'0')}`;
+let rs={k:'d',d:-1},rf={m:'',c:'',h:''};
+function toRec(){show('rec');
+ const so=(arr,k)=>`<select data-f="${k}"><option value="">${k=='m'?'モード:全て':k=='c'?'コース:全て':'キャラ:全て'}</option>${arr.map((x,i)=>`<option value="${k=='m'?x[0]:i}">${k=='m'?x[1]:x}</option>`).join('')}</select>`;
+ $('rf').innerHTML=so([['race','レース'],['ta','タイムアタック']],'m')+so(COURSES.map(c=>c.n),'c')+so(CH.map(c=>c.n),'h');
+ $('rf').querySelectorAll('select').forEach(s=>{s.value=rf[s.dataset.f];s.onchange=()=>{rf[s.dataset.f]=s.value;renderRec()}});renderRec()}
+function renderRec(){
+ const a=load().filter(r=>(!rf.m||r.m==rf.m)&&(rf.c===''||r.c==rf.c)&&(rf.h===''||r.h==rf.h)),k=rs.k,v=r=>k=='r'?(r.r||99):r[k];
+ a.sort((x,y)=>(v(x)>v(y)?1:v(x)<v(y)?-1:0)*rs.d);
+ const H=[['d','日時'],['m','モード'],['c','コース'],['h','キャラ'],['r','順位'],['t','タイム'],['l','CPU(数/Lv)']];
+ $('rt').innerHTML=`<table><tr>${H.map(([k2,n])=>`<th data-k="${k2}">${n}${rs.k==k2?(rs.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`+
+ (a.slice(0,150).map(r=>`<tr><td>${new Date(r.d).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>${r.m=='ta'?'タイムアタック':'レース'}</td><td>${COURSES[r.c].n}</td><td>${CH[r.h].n}</td><td>${r.r?r.r+'位':'-'}</td><td>${fmt(r.t)}</td><td>${r.n?r.n+' / Lv'+r.l:'-'}</td></tr>`).join('')||'<tr><td colspan=7>記録がありません</td></tr>')+'</table>';
+ $('rt').querySelectorAll('th').forEach(th=>th.onclick=()=>{const k2=th.dataset.k;rs=rs.k==k2?{k:k2,d:-rs.d}:{k:k2,d:k2=='d'?-1:1};renderRec()})}
+$('rb').onclick=()=>toMenu();$('hb').onclick=()=>toMenu();$('tb').onclick=()=>toMenu();$('rc').onclick=()=>{if(confirm('記録をすべて消去しますか？')){try{localStorage.removeItem(RK)}catch(e){}renderRec()}};
+
+/* ---------- 画面遷移 ---------- */
+let paused=false,scr='title',mn=0,P=null,AIs=[],cd=0,raceT=0,prevM=null,msgT=0,lastC=0,frame=0;
+const cfg={mode:'race',course:0,ch:1,cpu:[{c:-2,lv:3},{c:-2,lv:3},{c:-2,lv:3}]};
+function show(id){scr=id;paused=false;$('pause').style.display='none';['title','menu','setup','rec','how','terms','set'].forEach(s=>$(s).classList.toggle('on',s==id));$('hud').style.display='none';$('res').style.display='none';
+ if(prevM&&id!='setup'){sc.remove(prevM);prevM=null}cam.fov=60;cam.updateProjectionMatrix();if(document.activeElement)document.activeElement.blur()}
+function clear(){[P,...AIs].forEach(r=>r&&sc.remove(r.m));P=null;AIs=[]}
+const MI=['レース','タイムアタック','記録','設定','遊び方','利用規約'];
+$('ml').innerHTML=MI.map((t,i)=>`<button class="mi" data-i="${i}">${t}</button>`).join('');
+$('ml').querySelectorAll('.mi').forEach(b=>{b.onclick=()=>act(+b.dataset.i);b.onmouseenter=()=>sel_(+b.dataset.i)});
+function sel_(i){if(mn!=i)SE.mv();mn=i;$('ml').querySelectorAll('.mi').forEach((b,k)=>b.classList.toggle('on',k==i))}
+function toMenu(q){if(!q)SE.back();clear();if(curCi!=0)buildCourse(0);show('menu');sel_(mn)}
+function act(i){SE.ok();if(i==2)return toRec();if(i==3)return toSet();if(i>3){show(i==4?'how':'terms');$(i==4?'hp':'tp').scrollTop=0;return}cfg.mode=i?'ta':'race';toSetup()}
+function toSetup(){show('setup');const ta=cfg.mode=='ta';$('sh').textContent=ta?'TIME ATTACK':'RACE';
+ const opts='<option value="-1">なし</option><option value="-2">ランダム</option>'+CH.map((c,i)=>`<option value="${i}">${c.n}</option>`).join('');
+ let h=`<h3>コース (↑↓)</h3>${COURSES.map((c,i)=>`<div class="card c" data-c="${i}"><b>${c.n}</b><div class="d">${c.d}</div></div>`).join('')}`;
+ if(!ta)h+=`<h3>CPU設定 (自分を含め最大4体)</h3>`+cfg.cpu.map((x,k)=>`<div class="row">CPU${k+1} <select class="cs" data-k="${k}">${opts}</select> Lv <select class="ls" data-k="${k}">${[1,2,3,4,5].map(l=>`<option value="${l}">${l} ${LVN[l]}</option>`).join('')}</select></div>`).join('');
+ $('sl').innerHTML=h;
+ $('rs').innerHTML=CH.map((c,i)=>`<div class="pt" data-h="${i}"><img src="${PORT[i]}" alt=""><span>${i+1} ${c.n}</span></div>`).join('');
+ $('sl').querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>pickCourse(+e.dataset.c));
+ $('rs').querySelectorAll('[data-h]').forEach(e=>e.onclick=()=>pickChar(+e.dataset.h));
+ $('sl').querySelectorAll('.cs').forEach(s=>{s.value=cfg.cpu[+s.dataset.k].c;s.onchange=()=>cfg.cpu[+s.dataset.k].c=+s.value});
+ $('sl').querySelectorAll('.ls').forEach(s=>{s.value=cfg.cpu[+s.dataset.k].lv;s.onchange=()=>cfg.cpu[+s.dataset.k].lv=+s.value});
+ $('sb').onclick=toMenu;$('sg').onclick=startRace;
+ if(curCi!=cfg.course)buildCourse(cfg.course);pickCourse(cfg.course);pickChar(cfg.ch)}
+function pickCourse(i){if(cfg.course!=i)SE.mv();cfg.course=i;if(curCi!=i)buildCourse(i);$('sl').querySelectorAll('[data-c]').forEach(e=>e.classList.toggle('on',+e.dataset.c==i))}
+function pickChar(i){if(cfg.ch!=i)SE.mv();cfg.ch=i;if(prevM)sc.remove(prevM);const c=CH[i],cr=mk(c),st=new THREE.Group(),ac=new THREE.Color(c.cl);st.add(cr);
+ const bm=o=>new THREE.MeshBasicMaterial({color:ac,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:2});
+ const pl=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.5,.25,40),new THREE.MeshStandardMaterial({color:0x0b2a40,metalness:.6,roughness:.3}));pl.position.y=-1.9;st.add(pl);
+ const rg=new THREE.Mesh(new THREE.TorusGeometry(3.3,.07,8,48),new THREE.MeshBasicMaterial({color:ac}));rg.rotation.x=Math.PI/2;rg.position.y=-1.75;st.add(rg);
+ const beam=new THREE.Mesh(new THREE.ConeGeometry(3.3,6,32,1,true),bm(.12));beam.position.y=1.1;st.add(beam);
+ const gl=new THREE.Mesh(new THREE.CircleGeometry(5,40),bm(.35));gl.position.set(0,.3,-4);st.add(gl);
+ st.userData={cr,beam,pop:1};sc.add(st);prevM=st;
+ $('rs').querySelectorAll('[data-h]').forEach(e=>e.classList.toggle('on',+e.dataset.h==i));
+ $('sr').style.setProperty('--ac',c.cl);
+ $('sr').innerHTML=`<div class="nm"><small>${c.en}</small>${c.n}</div><div class="tx"><b style="color:#ffd166">${c.d}</b><br>${c.tx}</div>`+
+ [['SPEED',c.sp/75],['ACCEL',c.ac/1.5],['HANDLING',c.hd/1.6]].map(([n,v])=>`<div class="st"><span>${n}</span><div class="bar"><i style="width:${v*100}%"></i></div></div>`).join('')}
+function stageUpdate(dt){fr(0,F0);cam.up.set(0,1,0);
+ if(prevM){const u=prevM.userData,cr=u.cr;prevM.position.copy(F0.p);cr.position.y=Math.sin(time*1.6)*.15;cr.rotation.y=Math.sin(time*.5)*.6+.9;
+  u.pop=Math.max(0,u.pop-dt*3);cr.scale.setScalar(1+u.pop*.3);const w=Math.sin(time*6)*.3,t=cr.userData.tail;if(cr.userData.c.cet)t.rotation.x=w;else t.rotation.y=w;u.beam.material.opacity=.1+.04*Math.sin(time*2)}
+ cam.position.set(F0.p.x,F0.p.y+1.3,F0.p.z+7.5);cam.lookAt(F0.p.x,F0.p.y+.1,F0.p.z)}
+function pause(on){if(scr!='race'&&scr!='cd'||(P&&P.done))return;paused=on;$('pause').style.display=on?'flex':'none';SE.mv();if(on){const q=S.keys,L=kl;$('ph').textContent=`${L(q.up)}/${L(q.down)} 上下 ・ ${L(q.left)}/${L(q.right)} 左右 ・ ${L(q.brake)} ブレーキ ・ ${L(q.left)}/${L(q.right)}+${L(q.brake)} ドリフト`}}
+$('p1').onclick=()=>pause(false);$('p2').onclick=()=>startRace();$('p3').onclick=()=>toSetup();$('p4').onclick=()=>toMenu();addEventListener('blur',()=>pause(true));
+function onkey(e){const k=e.code,t=e.target.tagName;if(scr=='set'&&capA){capKey(e);return}if((t=='SELECT'||t=='INPUT')&&k!='Escape')return;
+ if(scr=='title'){if(k=='Space'||k=='Enter'){SE.ok();toMenu(1)}}
+ else if(scr=='menu'){if(k=='ArrowDown'||k=='KeyS')sel_((mn+1)%6);else if(k=='ArrowUp'||k=='KeyW')sel_((mn+5)%6);else if(k=='Enter'||k=='Space')act(mn);else if(k=='Escape')show('title')}
+ else if(scr=='setup'){if(k=='ArrowRight')pickChar((cfg.ch+1)%5);else if(k=='ArrowLeft')pickChar((cfg.ch+4)%5);else if(/^Digit[1-5]$/.test(k))pickChar(+k[5]-1);
+  else if(k=='ArrowDown')pickCourse((cfg.course+1)%3);else if(k=='ArrowUp')pickCourse((cfg.course+2)%3);else if(k=='Enter')startRace();else if(k=='Escape')toMenu()}
+ else if(scr=='rec'){if(k=='Escape')toMenu()}
+ else if(scr=='set'){if(k=='Escape')toMenu()}
+ else if(scr=='how'||scr=='terms'){const el=$(scr=='how'?'hp':'tp');if(k=='Escape'||k=='Enter')toMenu();else if(k=='ArrowDown'||k=='KeyS')el.scrollBy(0,70);else if(k=='ArrowUp'||k=='KeyW')el.scrollBy(0,-70)}
+ else if(scr=='cd'||scr=='race'){
+  if(P&&P.done){if(k=='Enter')startRace();else if(k=='KeyR')toSetup();else if(k=='Escape')toMenu()}
+  else if(k=='Escape'||k==S.keys.pause)pause(!paused);
+  else if(paused){if(k=='Enter')pause(false);else if(k=='KeyR')startRace();else if(k=='KeyQ')toMenu()}}}
+const K={};addEventListener('keydown',e=>{K[e.code]=1;if(e.code=='Space'||e.code.startsWith('Arrow'))if(!['SELECT','INPUT'].includes(e.target.tagName))e.preventDefault();onkey(e)});addEventListener('keyup',e=>K[e.code]=0);
+
+/* ---------- レース ---------- */
+const COL=['#ffd166','#ff6b81','#63e6be','#b197fc'];
+function newRacer(c,slot,isP,lv,label){const m=mk(c);sc.add(m);return{c,m,dist:-6-slot*7,x:slot%2?-4:4,y:0,vx:0,vy:0,sp:0,boost:0,ph:Math.random()*6,isP,tm:0,dc:0,ix:0,drift:false,combo:0,done:false,lv,label,col:COL[slot]}}
+function startRace(){SE.ok();clear();if(prevM){sc.remove(prevM);prevM=null}
+ const ta=cfg.mode=='ta',list=ta?[]:cfg.cpu.filter(x=>x.c!=-1).map(x=>({ci:x.c==-2?Math.floor(Math.random()*5):x.c,lv:x.lv})),ps=Math.min(2,list.length);
+ let s=0;P=newRacer(CH[cfg.ch],ps,true,0,'YOU '+CH[cfg.ch].n);
+ AIs=list.map((x,k)=>{if(s==ps)s++;return newRacer(CH[x.ci],s++,false,x.lv,`CPU${k+1} ${CH[x.ci].n}`)});
+ paused=false;$('pause').style.display='none';lastN=9;scr='cd';cd=4;raceT=0;['title','menu','setup','rec','how','terms','set'].forEach(i=>$(i).classList.remove('on'));$('res').style.display='none';$('hud').style.display='block';$('rk').style.display='block';
+ if(document.activeElement)document.activeElement.blur();
+ fr(P.dist-13,F1);wp(F1,P.x,3.2,cam.position);cam.up.copy(F1.u)}
+const rankOf=()=>[P,...AIs].sort((a,b)=>b.dist-a.dist).indexOf(P)+1;
+function msg(t,s=1.2){$('msg').textContent=t;msgT=s}
+function stepP(p,dt){
+ const live=scr=='race'&&!p.done,ix=live?(K[S.keys.right]?1:0)-(K[S.keys.left]?1:0):0,iy=live?(K[S.keys.up]?1:0)-(K[S.keys.down]?1:0):0,sp_=live&&K[S.keys.brake],c=p.c;
+ const drift=!!sp_&&ix!=0,brake=!!sp_&&!drift;p.ix=ix;p.drift=drift;if(drift&&!p.pd)SE.ds();p.pd=drift;fr(p.dist,F0);
+ let eff=0,adv=false;
+ zones.forEach(z=>{const d=((p.dist-z.s0)%LEN+LEN)%LEN;if(d<CL){lane(z,p.dist,o2);const e=1-Math.hypot(p.x-o2.x,p.y-o2.y)/CR;if(e>0){if(z.st>0)eff=Math.max(eff,e);else adv=true}}});
+ p.cur=eff>0?1:adv?-1:0;if(p.cur!=p.pc&&live){if(p.cur>0)SE.cur();else if(p.cur<0)SE.adv()}p.pc=p.cur;
+ let tgt=c.sp*(1+(p.boost>0?.35:0)+eff*.25-(adv?.25:0));if(brake)tgt*=.4;if(drift)tgt*=.93;
+ const a=tgt>p.sp?c.ac*18*((p.boost>0||eff>0)?2.6:1):(brake?60:16);
+ p.sp+=Math.sign(tgt-p.sp)*Math.min(Math.abs(tgt-p.sp),a*dt);
+ const vxT=p.done?-p.x*2:ix*c.hd*(drift?30:19),vyT=p.done?-p.y*2:iy*c.hd*15,k=Math.min(1,6*dt);
+ p.vx+=(vxT-p.vx)*k;p.vy+=(vyT-p.vy)*k;p.vx+=-F0.k*p.sp*p.sp*(drift?.35:1)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+ const r=Math.hypot(p.x,p.y),mx=TR-2.4;p.wt=(p.wt||0)-dt;if(r>mx){if(p.wt<=0&&live){SE.wall();p.wt=.3}p.x*=mx/r;p.y*=mx/r;p.vx*=.6;p.vy*=.6;p.sp=Math.max(p.sp-25*dt,c.sp*.5)}
+ const prev=p.dist,mv=p.sp*dt;p.dist+=mv;
+ if(drift)p.dc+=dt*(1+Math.abs(p.vx)/20);else{if(p.dc>.8){p.boost=Math.max(p.boost,.6+Math.min(p.dc,3)*.5);msg('DRIFT BOOST!');SE.db()}p.dc=0}
+ p.boost=Math.max(0,p.boost-dt);
+ rings.forEach(g=>{const d=((g.s-prev)%LEN+LEN)%LEN;if(mv>0&&d<=mv){
+  if(Math.hypot(p.x-g.cx,p.y-g.cy)<g.r+.9){p.boost=Math.max(p.boost,g.gold?2.6:1.6);p.sp+=g.gold?9:5;p.combo++;g.flash=.4;g.gold?SE.gold():SE.ring();msg(g.gold?'GOLD RING!!':'RING x'+p.combo,.9)}else p.combo=0}});
+ AIs.forEach(q=>{if(Math.abs(q.dist-p.dist)<4&&Math.hypot(q.x-p.x,q.y-p.y)<2.8){if(!(p.ct>time-.4)){SE.hit();p.ct=time}p.sp*=.985;p.vx+=(p.x>=q.x?1:-1)*25*dt}});
+ if(!p.done&&p.dist>=LAPS*LEN)finish()}
+function finish(){P.done=true;SE.fin();const ta=cfg.mode=='ta',rk=rankOf();
+ const rec={m:cfg.mode,c:cfg.course,h:cfg.ch,r:ta?0:rk,t:raceT,d:Date.now(),n:AIs.length,l:AIs.length?+(AIs.reduce((s,a)=>s+a.lv,0)/AIs.length).toFixed(1):0};
+ const pb=Math.min(...load().filter(r=>r.m==rec.m&&r.c==rec.c&&r.h==rec.h).map(r=>r.t),1e9);save(rec);
+ $('res').innerHTML=`<h2>${ta?'FINISH!':rk+'位'}</h2>${COURSES[rec.c].n} ／ ${CH[rec.h].n}<br>タイム ${fmt(raceT)} ${raceT<pb?'<b style="color:#ffd166">NEW RECORD!</b>':'<br>ベスト '+fmt(pb)}<div class="row"><button id="r1">もう一度 (Enter)</button><button class="sec" id="r2">設定へ (R)</button><button class="sec" id="r3">メニュー (Esc)</button></div>`;
+ $('res').style.display='flex';$('r1').onclick=startRace;$('r2').onclick=toSetup;$('r3').onclick=toMenu}
+function stepAI(a,dt){if(scr!='race')return;const df=P.dist-a.dist,lv=a.lv;
+ let t=a.c.sp*(.8+.045*lv)*(df>80?1.03+.01*(5-lv):df<-80?.92+.01*lv:1);
+ a.tm-=dt;if(a.tm<0){a.tm=2+Math.random()*3;a.boost=Math.random()<.2+.1*lv?1.2:0}
+ if(a.boost>0){t*=1.18;a.boost-=dt}a.sp+=(t-a.sp)*Math.min(1,(.6+.12*lv)*dt);a.dist+=a.sp*dt;
+ a.x=8*Math.sin(time*.5+a.ph);a.y=6*Math.cos(time*.4+a.ph*1.7);if(a.dist>=LAPS*LEN)a.done=true}
+function place(r){fr(r.dist,F0);wp(F0,r.x,r.y,r.m.position);r.m.up.copy(F0.u);
+ r.m.lookAt(tmp.copy(r.m.position).addScaledVector(F0.t,10).addScaledVector(F0.r,r.vx*.3).addScaledVector(F0.u,r.vy*.3));
+ const u=r.m.userData,w=Math.sin(time*(6+r.sp*.12))*.35;u.b.rotation.z=r.vx*.03+(r.drift?r.ix*.5:0);u.b.rotation.y=r.drift?-r.ix*.35:0;
+ if(u.c.cet)u.tail.rotation.x=w;else u.tail.rotation.y=w}
+
+/* ---------- HUD: ミニマップ / メーター / 海流情報 ---------- */
+let mmS=1,mmO=[0,0];const mm=$('mm').getContext('2d'),dc=$('dial').getContext('2d');
+function mapPrep(){let a=1e9,b=-1e9,c=1e9,d=-1e9;TP.forEach(p=>{a=Math.min(a,p.x);b=Math.max(b,p.x);c=Math.min(c,p.z);d=Math.max(d,p.z)});mmS=166/Math.max(b-a,d-c);mmO=[95-(a+b)/2*mmS,95-(c+d)/2*mmS]}
+const at=s=>{const p=TP[Math.floor((((s%LEN)+LEN)%LEN)/LEN*NS)%NS];return[p.x*mmS+mmO[0],p.z*mmS+mmO[1]]};
+function drawMap(){mm.clearRect(0,0,190,190);mm.lineCap='round';mm.lineJoin='round';
+ const path=(s0,s1,n)=>{mm.beginPath();for(let k=0;k<=n;k++){const q=at(s0+(s1-s0)*k/n);k?mm.lineTo(...q):mm.moveTo(...q)}};
+ path(0,LEN,100);mm.lineWidth=8;mm.strokeStyle='#7fd4ff55';mm.stroke();mm.lineWidth=2;mm.strokeStyle='#cfefff';mm.stroke();
+ zones.forEach(z=>{path(z.s0,z.s0+CL,10);mm.lineWidth=6;mm.strokeStyle=z.st>0?'#5cffd0':'#ff7a45';mm.stroke()});
+ const g=at(0);mm.fillStyle='#fff';mm.fillRect(g[0]-4,g[1]-1.5,8,3);
+ [...AIs,P].forEach(r=>{const q=at(r.dist);mm.beginPath();mm.arc(q[0],q[1],r.isP?5:3.5,0,6.3);mm.fillStyle=r.col;mm.fill();if(r.isP){mm.strokeStyle='#fff';mm.lineWidth=2;mm.stroke()}})}
+function dial(sp,mx,bo){dc.clearRect(0,0,220,110);dc.lineWidth=14;dc.lineCap='round';dc.strokeStyle='#ffffff25';dc.beginPath();dc.arc(110,100,80,Math.PI,2*Math.PI);dc.stroke();
+ const f=Math.min(1,sp/mx),an=Math.PI+Math.PI*f;dc.strokeStyle=bo?'#ffd166':'#38d6ff';dc.beginPath();dc.arc(110,100,80,Math.PI,an);dc.stroke();
+ dc.lineWidth=3;dc.strokeStyle='#fff';dc.beginPath();dc.moveTo(110+Math.cos(an)*50,100+Math.sin(an)*50);dc.lineTo(110+Math.cos(an)*92,100+Math.sin(an)*92);dc.stroke();
+ dc.fillStyle='#fff';dc.textAlign='center';dc.font='bold 34px system-ui';dc.fillText(Math.round(sp*2.2),110,88);dc.font='12px system-ui';dc.fillText('km/h',110,104)}
+function curInfo(){let best=null,bd=1e9,ins=null;
+ zones.forEach((z,i)=>{const e=((P.dist-z.s0)%LEN+LEN)%LEN,d=((z.s0-P.dist)%LEN+LEN)%LEN;if(e<CL)ins=[z,i,CL-e];if(d<bd){bd=d;best=[z,i,d]}});
+ const t=ins||best,z=t[0],cur=z.st>0;let f=99;for(let x=.25;x<30;x+=.25)if(stAt(z,time+x)!=z.st){f=x;break}
+ const col=cur?'#5cffd0':'#ff7a45';
+ return zones.map((q,i)=>`<i style="background:${q.st>0?'#5cffd0':'#ff7a45'};outline:${i==t[1]?'2px solid #fff':'none'}"></i>`).join('')+
+ `<div>海流${t[1]+1} ${ins?'通過中 残り':'まで'}${Math.round(t[2])}m <b style="color:${col}">${cur?'順流▶加速':'逆流▶減速'}</b></div><div>あと${f>=99?'—':f.toFixed(1)+'秒'}で${cur?'逆流':'順流'}に変化</div>`}
+function rankHud(){if(cfg.mode=='ta'){const b=Math.min(...load().filter(r=>r.m=='ta'&&r.c==cfg.course&&r.h==cfg.ch).map(r=>r.t),1e9);return `<b>TIME ATTACK</b><br>ベスト ${b<1e9?fmt(b):'--'}`}
+ const a=[P,...AIs].sort((x,y)=>y.dist-x.dist);return a.map((r,i)=>`<div class="${r.isP?'me':''}">${i+1}. <span style="color:${r.col}">●</span> ${r.label}<small>${r.done?'完走':i?Math.round(a[0].dist-r.dist)+'m':'TOP'}</small></div>`).join('')}
+
+/* ---------- メインループ ---------- */
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-lastC)/1000);lastC=now;if(paused){R.render(sc,cam);return}time+=dt;frame++;world(dt);
+ for(let i=0;i<BN;i++)bp[i*3+1]+=dt*2;bg.attributes.position.needsUpdate=true;
+ if(scr=='setup')stageUpdate(dt);
+ else if(scr!='cd'&&scr!='race'){const s=time*35;fr(s,F0);fr(s+40,F1);cam.up.copy(F0.u);cam.position.copy(F0.p).addScaledVector(F0.u,2);cam.lookAt(F1.p)}
+ else{
+  if(scr=='cd'){cd-=dt;const n=Math.ceil(cd-1);if(n!=lastN){lastN=n;if(n>0)SE.cd();else SE.go()}$('msg').textContent=n>0?n:'GO!';msgT=1;if(cd<=0){scr='race';msg('GO!',1)}}else if(!P.done)raceT+=dt;
+  stepP(P,dt);AIs.forEach(a=>stepAI(a,dt));[P,...AIs].forEach(place);
+  fr(P.dist,F0);emit(tmp.copy(P.m.position).addScaledVector(F0.t,-P.c.len*.5),P.drift?3:P.boost>0?2:1);
+  fr(P.dist-13,F1);wp(F1,P.x*.75,P.y*.75+3.2,cp);fr(P.dist+16,F2);wp(F2,P.x*.6,P.y*.6,ct);
+  cam.position.lerp(cp,1-Math.exp(-9*dt));cam.up.lerp(F1.u,1-Math.exp(-4*dt));cam.lookAt(ct);
+  cam.fov+=(66+P.sp/P.c.sp*9+(P.boost>0?7:0)-cam.fov)*Math.min(1,4*dt);cam.updateProjectionMatrix();
+  $('lap').textContent=`LAP ${Math.min(LAPS,Math.max(0,Math.floor(P.dist/LEN))+1)} / ${LAPS}`;$('tm').textContent=fmt(raceT);
+  dial(P.sp,115,P.boost>0);drawMap();
+  $('bb').style.width=Math.min(100,P.boost/2.6*100)+'%';$('db').style.width=Math.min(100,P.dc/3*100)+'%';
+  if(frame%4==0){$('cinfo').innerHTML=curInfo();$('rk').innerHTML=rankHud()}
+  $('tag').textContent=P.cur>0?'🌊 海流をつかんだ！':P.cur<0?'⚠ 逆流！':'';$('tag').style.color=P.cur<0?'#ff7a45':'#5cffd0';
+  msgT-=dt;if(msgT<=0)$('msg').textContent=''}
+ R.render(sc,cam)}
+buildCourse(0);sel_(0);requestAnimationFrame(t=>{lastC=t;loop(t)});
+</script>
+</body>
+</html>

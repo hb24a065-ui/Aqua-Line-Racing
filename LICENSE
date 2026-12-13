@@ -1,0 +1,107 @@
+Aqua Line Racing - All Rights Reserved
+Copyright (c) 2026 hb24a065-ui
+
+=====================================================================
+English
+=====================================================================
+
+1. Ownership
+   The game "Aqua Line Racing" (the "Game"), including its ideas, concept,
+   world, game design, game systems, course layouts, character designs,
+   names, source code and all related materials, belongs to its planner
+   and owner, hb24a065-ui (the "Owner"). All rights are reserved.
+
+2. What you may do (no prior permission required)
+   a. Play the Game in a web browser, free of charge.
+   b. Stream, record and publish videos of your play (including
+      commentary). Crediting "Aqua Line Racing" and "hb24a065-ui" is
+      appreciated but not required.
+   c. Link to the Game.
+
+3. What you may NOT do
+   a. Obtain (copy, save, extract, mirror) the source code or any data of
+      the Game for any purpose other than what your browser or GitHub
+      normally does when you play or view it.
+   b. Modify, alter, decompile, analyze or reverse-engineer the Game.
+   c. Reuse the Game or any part of it (code, models, designs,
+      characters, courses, ideas, systems) as a secondary work,
+      or reproduce, redistribute, upload elsewhere, sell or rent it,
+      or incorporate it into other works.
+   d. Present the Game, its ideas or its code as your own.
+   e. Use the Game for political purposes (e.g. promotion of political
+      parties, candidates, election campaigns or political messages).
+   f. Use the Game for, or to promote or assist, terrorism, violence,
+      crime, discrimination, defamation or any other illegal or
+      socially harmful activity.
+   g. Any other use not expressly permitted in Section 2.
+
+4. GitHub
+   If this repository is hosted on GitHub, the GitHub Terms of Service
+   allow other users to view and fork it on GitHub. This does not grant
+   you any license beyond Section 2, and Section 3 still applies to
+   everything you do with the Game.
+
+5. Generative AI
+   The Game was created with the use of generative AI (Anthropic's
+   Claude), based on the Owner's planning and instructions. The Owner
+   made the planning decisions and reviewed and adjusted the result.
+
+6. Third-party software
+   The Game loads the three.js library (MIT License,
+   Copyright (c) three.js authors) from a CDN. three.js remains under
+   its own license and is not covered by this License.
+
+7. Disclaimer
+   THE GAME IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. THE OWNER
+   IS NOT LIABLE FOR ANY CLAIM OR DAMAGE ARISING FROM THE USE OF THE GAME.
+   The Owner may change these terms or stop providing the Game at any
+   time without notice.
+
+=====================================================================
+日本語
+=====================================================================
+
+1. 権利の帰属
+   ゲーム「Aqua Line Racing」（以下「本ゲーム」）のアイデア、企画、世界観、
+   ゲームデザイン、ゲームシステム、コース構成、キャラクター設計、名称、
+   ソースコード、その他関連するすべての成果物の権利は、企画者
+   hb24a065-ui（以下「企画者」）に帰属します。すべての権利は留保されます。
+
+2. 許可なく行えること
+   a. ブラウザで無料でプレイすること。
+   b. プレイの配信・録画・動画投稿（実況を含む）。ゲーム名と企画者名
+      「hb24a065-ui」の記載は推奨ですが、必須ではありません。
+   c. 本ゲームへのリンク。
+
+3. 禁止事項
+   a. 本ゲームのソースコードやデータの取得（複製・保存・抽出・ミラーリング）。
+      ただし、プレイや閲覧の際にブラウザやGitHubが通常行う処理は除きます。
+   b. 本ゲームの改変、改ざん、逆コンパイル、解析、リバースエンジニアリング。
+   c. 本ゲームまたはその一部（コード、モデル、デザイン、キャラクター、
+      コース、アイデア、システム等）の二次利用、複製、再配布、他所への
+      アップロード、販売・貸与、他の作品への組み込み。
+   d. 本ゲーム、その企画やコードを自分のものであるかのように装うこと。
+   e. 政治的な利用（政党・候補者・選挙活動・政治的主張の宣伝など）。
+   f. テロ行為、暴力、犯罪、差別、誹謗中傷、その他違法または社会的に有害な
+      行為への利用、またはそれらを助長・支援する目的での利用。
+   g. 第2条で明示的に許可されていないその他の利用。
+
+4. GitHubについて
+   本リポジトリがGitHub上で公開されている場合、GitHubの利用規約により、
+   他のユーザーはGitHub上で閲覧およびフォークすることができます。これは
+   第2条を超える利用許諾を意味するものではなく、本ゲームに関するあらゆる
+   行為に第3条が適用されます。
+
+5. 生成AIの利用
+   本ゲームは、企画者の企画と指示に基づき、生成AI（Anthropic社のClaude）を
+   利用して作成されています。企画の決定、確認と調整は企画者が行っています。
+
+6. 第三者のソフトウェア
+   本ゲームはCDNから3Dライブラリ「three.js」（MITライセンス、
+   Copyright (c) three.js authors）を読み込みます。three.jsは各自のライセンスに
+   従い、本ライセンスの対象外です。
+
+7. 免責
+   本ゲームは現状のまま提供され、いかなる保証もありません。本ゲームの利用に
+   起因する請求や損害について、企画者は責任を負いません。企画者は、予告なく
+   本条件を変更し、または本ゲームの提供を停止することがあります。
