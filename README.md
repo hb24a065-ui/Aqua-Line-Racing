@@ -2,6 +2,10 @@
 
 **日本語** | [English](#english)
 
+### ▶ [今すぐ遊ぶ / Play now](https://hb24a065-ui.github.io/Aqua-Line-Racing/)
+
+https://hb24a065-ui.github.io/Aqua-Line-Racing/
+
 <!-- スクリーンショットを docs/screenshot.png に置いたら、下の行のコメントを外してください -->
 <!-- ![Aqua Line Racing](docs/screenshot.png) -->
 
@@ -19,8 +23,7 @@
 
 ### 遊ぶ
 
-- **ブラウザで遊ぶ（GitHub Pages）**：`https://<ユーザー名>.github.io/<リポジトリ名>/`
-  ※ 公開後に、自分の URL に書き換えてください。
+- **ブラウザで遊ぶ（GitHub Pages）**：[https://hb24a065-ui.github.io/Aqua-Line-Racing/](https://hb24a065-ui.github.io/Aqua-Line-Racing/)
 - **手元で遊ぶ**：`index.html` をブラウザで開くだけです（インストール不要）。
   3D ライブラリ（three.js）を CDN から読み込むため、**インターネット接続が必要**です。
 
@@ -120,8 +123,7 @@ An orca, a dolphin, a seal, a marlin and a tuna race three laps through tube-sha
 
 ### Play
 
-- **Play in your browser (GitHub Pages):** `https://<username>.github.io/<repository>/`
-  *(Replace with your own URL after publishing.)*
+- **Play in your browser (GitHub Pages):** [https://hb24a065-ui.github.io/Aqua-Line-Racing/](https://hb24a065-ui.github.io/Aqua-Line-Racing/)
 - **Play locally:** just open `index.html` in a browser (no installation).
   The 3D library (three.js) is loaded from a CDN, so **an internet connection is required**.
 
