@@ -17,7 +17,7 @@ h2{margin:6px 0}h3{margin:10px 0 6px;font-size:14px;color:#8fe9ff}
 button,select{pointer-events:auto;font:inherit;cursor:pointer}
 button{font-size:17px;font-weight:700;padding:9px 30px;border:0;border-radius:24px;background:#ffd166;color:#02121f}
 button.sec{background:#1d5d82;color:#fff}
-.mi{display:block;width:300px;margin:6px;font-size:21px;background:#04263aee;color:#fff;border:2px solid #38d6ff66}
+.mi{display:block;width:300px;margin:4px;font-size:20px;background:#04263aee;color:#fff;border:2px solid #38d6ff66}
 .mi.on{border-color:#ffd166;background:#0a4466;box-shadow:0 0 18px #ffd16677}
 .panel{pointer-events:auto;width:min(1100px,100%);overflow:auto;background:#02121fd5;border:1px solid #38d6ff44;border-radius:12px;padding:6px 14px 12px}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0;align-items:center}
@@ -62,6 +62,11 @@ th{cursor:pointer;color:#8fe9ff;position:sticky;top:0;background:#04263a}
 .krow{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #ffffff18}
 .kbtn{min-width:240px;background:#04263a;color:#fff;border:1px solid #38d6ff88;border-radius:8px;padding:7px 12px;font-size:16px;font-weight:700}.kbtn.cap{border-color:#ffd166;color:#ffd166}
 button.sm{font-size:14px;padding:5px 16px}
+#tut{top:64px;left:50%;transform:translateX(-50%);width:680px;background:#02121fdd;border:2px solid #ffd166;border-radius:14px;padding:12px 20px;display:none}
+#tut .tt{font-size:13px;letter-spacing:.2em;color:#ffd166;font-weight:700}#tut h4{margin:2px 0 6px;font-size:26px}#tut p{font-size:17px;line-height:1.5;margin:0 0 8px}
+#tut .ck span{display:inline-block;margin:0 8px 6px 0;padding:3px 12px;border-radius:14px;background:#1d5d82;font-size:16px}#tut .ck span.ok{background:#1f9d6b}
+#tut .dots i{display:inline-block;width:34px;height:6px;border-radius:3px;background:#ffffff33;margin-right:6px}#tut .dots i.on{background:#ffd166}
+#hud.tutm #msg{top:50%;font-size:56px}
 </style>
 </head>
 <body>
@@ -173,7 +178,7 @@ button.sm{font-size:14px;padding:5px 16px}
   <div id="mmw"><div id="cinfo"></div><canvas id="mm" width="190" height="190"></canvas></div>
   <div id="bt"><canvas id="dial" width="220" height="110"></canvas>
     <div class="bar"><i id="bb" style="background:#ffd166;width:0"></i></div><div class="bar"><i id="db" style="background:#ff7ad9;width:0"></i></div></div>
-  <div id="rk"></div>
+  <div id="rk"></div><div id="tut"></div>
 </div>
 <div class="ov" id="res"></div>
 <div class="ov" id="pause" style="display:none;justify-content:center;background:#02121fcc;gap:8px"><h2 style="font-size:56px;letter-spacing:.2em;margin:0 0 10px">PAUSE</h2>
@@ -340,15 +345,15 @@ $('rb').onclick=()=>toMenu();$('hb').onclick=()=>toMenu();$('tb').onclick=()=>to
 /* ---------- 画面遷移 ---------- */
 let paused=false,scr='title',mn=0,P=null,AIs=[],cd=0,raceT=0,prevM=null,msgT=0,lastC=0,frame=0;
 const cfg={mode:'race',course:0,ch:1,cpu:[{c:-2,lv:3},{c:-2,lv:3},{c:-2,lv:3}]};
-function show(id){scr=id;paused=false;$('pause').style.display='none';['title','menu','setup','rec','how','terms','set'].forEach(s=>$(s).classList.toggle('on',s==id));$('hud').style.display='none';$('res').style.display='none';
+function show(id){scr=id;tutOn=false;paused=false;$('pause').style.display='none';['title','menu','setup','rec','how','terms','set'].forEach(s=>$(s).classList.toggle('on',s==id));$('hud').style.display='none';$('res').style.display='none';
  if(prevM&&id!='setup'){sc.remove(prevM);prevM=null}cam.fov=60;cam.updateProjectionMatrix();if(document.activeElement)document.activeElement.blur()}
 function clear(){[P,...AIs].forEach(r=>r&&sc.remove(r.m));P=null;AIs=[]}
-const MI=['レース','タイムアタック','記録','設定','遊び方','利用規約'];
+const MI=['チュートリアル','レース','タイムアタック','記録','設定','遊び方','利用規約'];
 $('ml').innerHTML=MI.map((t,i)=>`<button class="mi" data-i="${i}">${t}</button>`).join('');
 $('ml').querySelectorAll('.mi').forEach(b=>{b.onclick=()=>act(+b.dataset.i);b.onmouseenter=()=>sel_(+b.dataset.i)});
 function sel_(i){if(mn!=i)SE.mv();mn=i;$('ml').querySelectorAll('.mi').forEach((b,k)=>b.classList.toggle('on',k==i))}
 function toMenu(q){if(!q)SE.back();clear();if(curCi!=0)buildCourse(0);show('menu');sel_(mn)}
-function act(i){SE.ok();if(i==2)return toRec();if(i==3)return toSet();if(i>3){show(i==4?'how':'terms');$(i==4?'hp':'tp').scrollTop=0;return}cfg.mode=i?'ta':'race';toSetup()}
+function act(i){if(i==0)return startTut();SE.ok();if(i==3)return toRec();if(i==4)return toSet();if(i>4){show(i==5?'how':'terms');$(i==5?'hp':'tp').scrollTop=0;return}cfg.mode=i==2?'ta':'race';toSetup()}
 function toSetup(){show('setup');const ta=cfg.mode=='ta';$('sh').textContent=ta?'TIME ATTACK':'RACE';
  const opts='<option value="-1">なし</option><option value="-2">ランダム</option>'+CH.map((c,i)=>`<option value="${i}">${c.n}</option>`).join('');
  let h=`<h3>コース (↑↓)</h3>${COURSES.map((c,i)=>`<div class="card c" data-c="${i}"><b>${c.n}</b><div class="d">${c.d}</div></div>`).join('')}`;
@@ -381,7 +386,7 @@ function pause(on){if(scr!='race'&&scr!='cd'||(P&&P.done))return;paused=on;$('pa
 $('p1').onclick=()=>pause(false);$('p2').onclick=()=>startRace();$('p3').onclick=()=>toSetup();$('p4').onclick=()=>toMenu();addEventListener('blur',()=>pause(true));
 function onkey(e){const k=e.code,t=e.target.tagName;if(scr=='set'&&capA){capKey(e);return}if((t=='SELECT'||t=='INPUT')&&k!='Escape')return;
  if(scr=='title'){if(k=='Space'||k=='Enter'){SE.ok();toMenu(1)}}
- else if(scr=='menu'){if(k=='ArrowDown'||k=='KeyS')sel_((mn+1)%6);else if(k=='ArrowUp'||k=='KeyW')sel_((mn+5)%6);else if(k=='Enter'||k=='Space')act(mn);else if(k=='Escape')show('title')}
+ else if(scr=='menu'){if(k=='ArrowDown'||k=='KeyS')sel_((mn+1)%7);else if(k=='ArrowUp'||k=='KeyW')sel_((mn+6)%7);else if(k=='Enter'||k=='Space')act(mn);else if(k=='Escape')show('title')}
  else if(scr=='setup'){if(k=='ArrowRight')pickChar((cfg.ch+1)%5);else if(k=='ArrowLeft')pickChar((cfg.ch+4)%5);else if(/^Digit[1-5]$/.test(k))pickChar(+k[5]-1);
   else if(k=='ArrowDown')pickCourse((cfg.course+1)%3);else if(k=='ArrowUp')pickCourse((cfg.course+2)%3);else if(k=='Enter')startRace();else if(k=='Escape')toMenu()}
  else if(scr=='rec'){if(k=='Escape')toMenu()}
@@ -393,10 +398,36 @@ function onkey(e){const k=e.code,t=e.target.tagName;if(scr=='set'&&capA){capKey(
   else if(paused){if(k=='Enter')pause(false);else if(k=='KeyR')startRace();else if(k=='KeyQ')toMenu()}}}
 const K={};addEventListener('keydown',e=>{K[e.code]=1;if(e.code=='Space'||e.code.startsWith('Arrow'))if(!['SELECT','INPUT'].includes(e.target.tagName))e.preventDefault();onkey(e)});addEventListener('keyup',e=>K[e.code]=0);
 
+/* ---------- チュートリアル ---------- */
+let tutOn=false,tut=null;
+const _k=a=>kl(S.keys[a]);
+const TS=[
+ {t:'泳いでみよう',d:()=>`${_k('up')} / ${_k('down')} で上下、${_k('left')} / ${_k('right')} で左右へ。アクセルは自動です。4方向すべて動いてみよう。`,
+  ck:()=>['up','down','left','right'].map(a=>`<span class="${tut.ok[a]?'ok':''}">${_k(a)} ${tut.ok[a]?'✓':''}</span>`).join(''),done:()=>['up','down','left','right'].every(a=>tut.ok[a])},
+ {t:'ブレーキ',d:()=>`${_k('brake')} を押し続けるとブレーキ。速度がぐっと落ちます。1秒ためしてみよう。`,
+  ck:()=>`<span>ブレーキ ${Math.min(1,P.brT||0).toFixed(1)} / 1.0秒</span>`,done:()=>(P.brT||0)>=1},
+ {t:'ドリフトでブースト',d:()=>`カーブでは外へ流されます。${_k('left')} か ${_k('right')} と ${_k('brake')} を同時に押し続け、ピンクのゲージを溜めて離すとブースト！（どこでもOK）`,
+  ck:()=>`<span>ドリフトブースト ${P.dbc||0} / 1回</span>`,done:()=>(P.dbc||0)>=1},
+ {t:'バブルリングをくぐろう',d:()=>'ふわふわ動く水色のリングの中を通ると加速！小さな金色のリングは、さらに強力です。',
+  ck:()=>`<span>リング ${P.ringN||0} / 2個</span>`,done:()=>(P.ringN||0)>=2},
+ {t:'海流をつかもう',d:()=>'緑の光の筒（順流）に入ると加速、オレンジ（逆流）は減速。ミニマップと左下の海流情報を見て狙おう。',
+  ck:()=>`<span class="${P.seenF?'ok':''}">順流に乗る ${P.seenF?'✓':'…'}</span><span class="${P.seenA?'ok':''}">逆流に入る（おまけ） ${P.seenA?'✓':'…'}</span>`,done:()=>!!P.seenF}];
+function startTut(){clear();if(prevM){sc.remove(prevM);prevM=null}if(curCi!=0)buildCourse(0);
+ SE.ok();P=newRacer(CH[cfg.ch],0,true,0,'YOU '+CH[cfg.ch].n);AIs=[];tutOn=true;tut={i:0,ok:{}};raceT=0;paused=false;$('pause').style.display='none';
+ ['title','menu','setup','rec','how','terms','set'].forEach(i=>$(i).classList.remove('on'));$('res').style.display='none';$('hud').style.display='block';$('hud').classList.add('tutm');$('tut').style.display='block';$('rk').style.display='block';scr='race';
+ if(document.activeElement)document.activeElement.blur();fr(P.dist-13,F1);wp(F1,P.x,3.2,cam.position);cam.up.copy(F1.u);msg('チュートリアル開始！',1.5)}
+function tutUpdate(){const s=TS[tut.i];if(!s||P.done)return;
+ ['up','down','left','right'].forEach(a=>{if(K[S.keys[a]])tut.ok[a]=1});
+ if(frame%4==0)$('tut').innerHTML=`<div class="tt">TUTORIAL ${tut.i+1} / ${TS.length}</div><h4>${s.t}</h4><p>${s.d()}</p><div class="ck">${s.ck()}</div><div class="dots">${TS.map((_,i)=>`<i class="${i<=tut.i?'on':''}"></i>`).join('')}</div><div class="small" style="font-size:13px;opacity:.7;margin-top:6px">N: このステップをスキップ ／ Esc: 一時停止</div>`;
+ if(s.done()||tut.skip){tut.skip=0;SE.gold();msg('OK!',1);tut.i++;tut.ok={};P.brT=P.dbc=P.ringN=P.seenF=P.seenA=0;if(tut.i>=TS.length)tutEnd()}}
+function tutEnd(){P.done=true;SE.fin();$('tut').style.display='none';
+ $('res').innerHTML='<h2>CLEAR!</h2>チュートリアル完了！<br>操作はこれでバッチリ。海を読んで、勝とう。<div class="row"><button id="r1">もう一度 (Enter)</button><button id="r2">レースへ (R)</button><button class="sec" id="r3">メニューへ (Esc)</button></div>';
+ $('res').style.display='flex';$('r1').onclick=startTut;$('r2').onclick=()=>{cfg.mode='race';toSetup()};$('r3').onclick=()=>toMenu();cfg.mode='race'}
+addEventListener('keydown',e=>{if(tutOn&&tut&&e.code=='KeyN'&&!paused&&!P.done)tut.skip=1});
 /* ---------- レース ---------- */
 const COL=['#ffd166','#ff6b81','#63e6be','#b197fc'];
 function newRacer(c,slot,isP,lv,label){const m=mk(c);sc.add(m);return{c,m,dist:-6-slot*7,x:slot%2?-4:4,y:0,vx:0,vy:0,sp:0,boost:0,ph:Math.random()*6,isP,tm:0,dc:0,ix:0,drift:false,combo:0,done:false,lv,label,col:COL[slot]}}
-function startRace(){SE.ok();clear();if(prevM){sc.remove(prevM);prevM=null}
+function startRace(){if(tutOn)return startTut();SE.ok();clear();$('tut').style.display='none';$('hud').classList.remove('tutm');if(prevM){sc.remove(prevM);prevM=null}
  const ta=cfg.mode=='ta',list=ta?[]:cfg.cpu.filter(x=>x.c!=-1).map(x=>({ci:x.c==-2?Math.floor(Math.random()*5):x.c,lv:x.lv})),ps=Math.min(2,list.length);
  let s=0;P=newRacer(CH[cfg.ch],ps,true,0,'YOU '+CH[cfg.ch].n);
  AIs=list.map((x,k)=>{if(s==ps)s++;return newRacer(CH[x.ci],s++,false,x.lv,`CPU${k+1} ${CH[x.ci].n}`)});
@@ -407,10 +438,10 @@ const rankOf=()=>[P,...AIs].sort((a,b)=>b.dist-a.dist).indexOf(P)+1;
 function msg(t,s=1.2){$('msg').textContent=t;msgT=s}
 function stepP(p,dt){
  const live=scr=='race'&&!p.done,ix=live?(K[S.keys.right]?1:0)-(K[S.keys.left]?1:0):0,iy=live?(K[S.keys.up]?1:0)-(K[S.keys.down]?1:0):0,sp_=live&&K[S.keys.brake],c=p.c;
- const drift=!!sp_&&ix!=0,brake=!!sp_&&!drift;p.ix=ix;p.drift=drift;if(drift&&!p.pd)SE.ds();p.pd=drift;fr(p.dist,F0);
+ const drift=!!sp_&&ix!=0,brake=!!sp_&&!drift;p.ix=ix;p.drift=drift;if(drift&&!p.pd)SE.ds();p.pd=drift;if(brake)p.brT=(p.brT||0)+dt;fr(p.dist,F0);
  let eff=0,adv=false;
  zones.forEach(z=>{const d=((p.dist-z.s0)%LEN+LEN)%LEN;if(d<CL){lane(z,p.dist,o2);const e=1-Math.hypot(p.x-o2.x,p.y-o2.y)/CR;if(e>0){if(z.st>0)eff=Math.max(eff,e);else adv=true}}});
- p.cur=eff>0?1:adv?-1:0;if(p.cur!=p.pc&&live){if(p.cur>0)SE.cur();else if(p.cur<0)SE.adv()}p.pc=p.cur;
+ p.cur=eff>0?1:adv?-1:0;if(p.cur!=p.pc&&live){if(p.cur>0)SE.cur();else if(p.cur<0)SE.adv()}p.pc=p.cur;if(p.cur>0)p.seenF=1;if(p.cur<0)p.seenA=1;
  let tgt=c.sp*(1+(p.boost>0?.35:0)+eff*.25-(adv?.25:0));if(brake)tgt*=.4;if(drift)tgt*=.93;
  const a=tgt>p.sp?c.ac*18*((p.boost>0||eff>0)?2.6:1):(brake?60:16);
  p.sp+=Math.sign(tgt-p.sp)*Math.min(Math.abs(tgt-p.sp),a*dt);
@@ -418,12 +449,12 @@ function stepP(p,dt){
  p.vx+=(vxT-p.vx)*k;p.vy+=(vyT-p.vy)*k;p.vx+=-F0.k*p.sp*p.sp*(drift?.35:1)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
  const r=Math.hypot(p.x,p.y),mx=TR-2.4;p.wt=(p.wt||0)-dt;if(r>mx){if(p.wt<=0&&live){SE.wall();p.wt=.3}p.x*=mx/r;p.y*=mx/r;p.vx*=.6;p.vy*=.6;p.sp=Math.max(p.sp-25*dt,c.sp*.5)}
  const prev=p.dist,mv=p.sp*dt;p.dist+=mv;
- if(drift)p.dc+=dt*(1+Math.abs(p.vx)/20);else{if(p.dc>.8){p.boost=Math.max(p.boost,.6+Math.min(p.dc,3)*.5);msg('DRIFT BOOST!');SE.db()}p.dc=0}
+ if(drift)p.dc+=dt*(1+Math.abs(p.vx)/20);else{if(p.dc>.8){p.boost=Math.max(p.boost,.6+Math.min(p.dc,3)*.5);msg('DRIFT BOOST!');SE.db();p.dbc=(p.dbc||0)+1}p.dc=0}
  p.boost=Math.max(0,p.boost-dt);
  rings.forEach(g=>{const d=((g.s-prev)%LEN+LEN)%LEN;if(mv>0&&d<=mv){
-  if(Math.hypot(p.x-g.cx,p.y-g.cy)<g.r+.9){p.boost=Math.max(p.boost,g.gold?2.6:1.6);p.sp+=g.gold?9:5;p.combo++;g.flash=.4;g.gold?SE.gold():SE.ring();msg(g.gold?'GOLD RING!!':'RING x'+p.combo,.9)}else p.combo=0}});
+  if(Math.hypot(p.x-g.cx,p.y-g.cy)<g.r+.9){p.boost=Math.max(p.boost,g.gold?2.6:1.6);p.sp+=g.gold?9:5;p.combo++;g.flash=.4;g.gold?SE.gold():SE.ring();p.ringN=(p.ringN||0)+1;msg(g.gold?'GOLD RING!!':'RING x'+p.combo,.9)}else p.combo=0}});
  AIs.forEach(q=>{if(Math.abs(q.dist-p.dist)<4&&Math.hypot(q.x-p.x,q.y-p.y)<2.8){if(!(p.ct>time-.4)){SE.hit();p.ct=time}p.sp*=.985;p.vx+=(p.x>=q.x?1:-1)*25*dt}});
- if(!p.done&&p.dist>=LAPS*LEN)finish()}
+ if(!p.done&&!tutOn&&p.dist>=LAPS*LEN)finish()}
 function finish(){P.done=true;SE.fin();const ta=cfg.mode=='ta',rk=rankOf();
  const rec={m:cfg.mode,c:cfg.course,h:cfg.ch,r:ta?0:rk,t:raceT,d:Date.now(),n:AIs.length,l:AIs.length?+(AIs.reduce((s,a)=>s+a.lv,0)/AIs.length).toFixed(1):0};
  const pb=Math.min(...load().filter(r=>r.m==rec.m&&r.c==rec.c&&r.h==rec.h).map(r=>r.t),1e9);save(rec);
@@ -459,7 +490,7 @@ function curInfo(){let best=null,bd=1e9,ins=null;
  const col=cur?'#5cffd0':'#ff7a45';
  return zones.map((q,i)=>`<i style="background:${q.st>0?'#5cffd0':'#ff7a45'};outline:${i==t[1]?'2px solid #fff':'none'}"></i>`).join('')+
  `<div>海流${t[1]+1} ${ins?'通過中 残り':'まで'}${Math.round(t[2])}m <b style="color:${col}">${cur?'順流▶加速':'逆流▶減速'}</b></div><div>あと${f>=99?'—':f.toFixed(1)+'秒'}で${cur?'逆流':'順流'}に変化</div>`}
-function rankHud(){if(cfg.mode=='ta'){const b=Math.min(...load().filter(r=>r.m=='ta'&&r.c==cfg.course&&r.h==cfg.ch).map(r=>r.t),1e9);return `<b>TIME ATTACK</b><br>ベスト ${b<1e9?fmt(b):'--'}`}
+function rankHud(){if(tutOn)return '<b>TUTORIAL</b><br>'+(TS[tut.i]?`STEP ${tut.i+1} / ${TS.length}`:'COMPLETE');if(cfg.mode=='ta'){const b=Math.min(...load().filter(r=>r.m=='ta'&&r.c==cfg.course&&r.h==cfg.ch).map(r=>r.t),1e9);return `<b>TIME ATTACK</b><br>ベスト ${b<1e9?fmt(b):'--'}`}
  const a=[P,...AIs].sort((x,y)=>y.dist-x.dist);return a.map((r,i)=>`<div class="${r.isP?'me':''}">${i+1}. <span style="color:${r.col}">●</span> ${r.label}<small>${r.done?'完走':i?Math.round(a[0].dist-r.dist)+'m':'TOP'}</small></div>`).join('')}
 
 /* ---------- メインループ ---------- */
@@ -469,7 +500,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-lastC)
  else if(scr!='cd'&&scr!='race'){const s=time*35;fr(s,F0);fr(s+40,F1);cam.up.copy(F0.u);cam.position.copy(F0.p).addScaledVector(F0.u,2);cam.lookAt(F1.p)}
  else{
   if(scr=='cd'){cd-=dt;const n=Math.ceil(cd-1);if(n!=lastN){lastN=n;if(n>0)SE.cd();else SE.go()}$('msg').textContent=n>0?n:'GO!';msgT=1;if(cd<=0){scr='race';msg('GO!',1)}}else if(!P.done)raceT+=dt;
-  stepP(P,dt);AIs.forEach(a=>stepAI(a,dt));[P,...AIs].forEach(place);
+  stepP(P,dt);AIs.forEach(a=>stepAI(a,dt));if(tutOn)tutUpdate();[P,...AIs].forEach(place);
   fr(P.dist,F0);emit(tmp.copy(P.m.position).addScaledVector(F0.t,-P.c.len*.5),P.drift?3:P.boost>0?2:1);
   fr(P.dist-13,F1);wp(F1,P.x*.75,P.y*.75+3.2,cp);fr(P.dist+16,F2);wp(F2,P.x*.6,P.y*.6,ct);
   cam.position.lerp(cp,1-Math.exp(-9*dt));cam.up.lerp(F1.u,1-Math.exp(-4*dt));cam.lookAt(ct);
